@@ -75,14 +75,35 @@ def find_status(heading, fmt):
     return None
 
 
-def style_project(project, accent, fmt, notes):
+def project_status(project, fmt):
+    """A tagline naming a status wins; otherwise derive it from the sections present."""
+    present = set()
+    for kind, text in project["lines"]:
+        if kind == "tagline":
+            for name, status in fmt["project_statuses"].items():
+                if text.strip().lower() in (t.lower() for t in status["taglines"]):
+                    return name
+        elif kind in ("section", "subsection"):
+            status = find_status(text.partition(": ")[0], fmt) or find_status(text, fmt)
+            present.update(key for key, value in fmt["statuses"].items() if value is status)
+    if "in_progress" in present:
+        return "in_progress"
+    if "blocked" in present:
+        return "blocked"
+    if "complete" in present:
+        return "in_progress" if "next" in present else "done"
+    if present & {"next", "later"}:
+        return "new"
+    return "paused" if "deprioritized" in present else "none"
+
+
+def style_project(project, fmt, notes):
     """Turn a project's lines into paragraphs: dicts of runs plus layout."""
     styles = fmt["text"]
 
     def paragraph(kind, text, **extra):
         style = styles[kind]
-        color = accent if style["color"] == "accent" else style["color"]
-        return dict({"text": text, "size": style["size"], "color": color,
+        return dict({"text": text, "size": style["size"], "color": style["color"],
                      "bold": style["bold"], "indent": style["indent"],
                      "before": style["space_before"], "bullet": "",
                      "highlight": None}, **extra)
@@ -93,7 +114,11 @@ def style_project(project, accent, fmt, notes):
         if kind == "tagline":
             result.append(paragraph(kind, text))
         elif kind in ("section", "subsection"):
-            status, in_subsection = find_status(text, fmt), kind == "subsection"
+            in_subsection, inline = kind == "subsection", ""
+            before, _, after = text.partition(": ")
+            if after and find_status(before, fmt):  # "### Next: Planning" stays on one line
+                text, inline = before, after
+            status = find_status(text, fmt)
             label = text.upper() if styles[kind].get("uppercase") else text
             extra = {}
             if status:
@@ -104,6 +129,11 @@ def style_project(project, accent, fmt, notes):
             else:
                 notes.append(f'"{text}" in {project["name"]} is not a known status; '
                              "using the neutral heading style")
+            if inline:
+                extra["inline"] = {"text": inline, "size": styles["item"]["size"], "bold": False,
+                                   "color": status.get("text_color") or styles["item"]["color"],
+                                   "highlight": status.get("highlight")}
+                label += ":"
             result.append(paragraph(kind, label, **extra))
         else:
             status_or_empty = status or {}
@@ -152,7 +182,10 @@ def text_height(paragraphs, width, scale):
         size = p["size"] * scale
         room = width - p["indent"] * scale - bullet_gap(p, scale)
         lines, used = 1, 0
-        for word in p["text"].replace("**", "").split():
+        words = p["text"].replace("**", "").split()
+        if p.get("inline"):
+            words += p["inline"]["text"].replace("**", "").split()
+        for word in words:
             word_width = text_width(word + " ", size, p["bold"])
             if used and used + word_width > room:
                 lines, used = lines + 1, 0
@@ -164,12 +197,35 @@ def text_height(paragraphs, width, scale):
     return total
 
 
-def card_boxes(count, fmt):
-    slide, cards = fmt["slide"], fmt["cards"]
-    columns = cards["columns_by_project_count"].get(str(count), 3)
+def stacked_boxes(styled, scale, top, cards, slide):
+    """Stack cards of content-based height, each in the shortest column so far."""
+    columns = cards["columns"]
+    width = (slide["width"] - 2 * slide["margin_x"] - (columns - 1) * cards["gap_x"]) / columns
+    padding = cards["padding_top"] + cards["padding_bottom"]
+    stacks, used = [[] for _ in range(columns)], [0] * columns
+    for index, paragraphs in enumerate(styled):
+        height = text_height(paragraphs, width - 2 * cards["padding_x"], scale) + padding
+        column = used.index(min(used))
+        stacks[column].append((index, height))
+        used[column] += height + cards["gap_y"]
+    boxes = [None] * len(styled)
+    available = slide["height"] - top - slide["margin_bottom"]
+    for column, stack in enumerate(stacks):
+        # Share leftover (or missing) space so every column ends at the same line.
+        share = (available + cards["gap_y"] - used[column]) / max(1, len(stack))
+        y = top
+        for index, height in stack:
+            boxes[index] = (slide["margin_x"] + column * (width + cards["gap_x"]), y,
+                            width, height + share)
+            y += height + share + cards["gap_y"]
+    return boxes
+
+
+def grid_boxes(count, top, cards, slide):
+    columns = cards["columns_by_project_count"].get(str(count), 2)
     rows = math.ceil(count / columns)
     total_width = slide["width"] - 2 * slide["margin_x"]
-    height = (slide["height"] - cards["top"] - slide["margin_bottom"]
+    height = (slide["height"] - top - slide["margin_bottom"]
               - (rows - 1) * cards["gap_y"]) / rows
     boxes = []
     for index in range(count):
@@ -177,7 +233,7 @@ def card_boxes(count, fmt):
         in_row = min(columns, count - row * columns)  # a short last row stretches
         width = (total_width - (in_row - 1) * cards["gap_x"]) / in_row
         boxes.append((slide["margin_x"] + column * (width + cards["gap_x"]),
-                      cards["top"] + row * (height + cards["gap_y"]), width, height))
+                      top + row * (height + cards["gap_y"]), width, height))
     return boxes
 
 
@@ -208,6 +264,8 @@ def paragraph_xml(p, scale, font):
               if p["bullet"] else "<a:buNone/>")
     runs = "".join(run_xml(part, p, scale, font, p["bold"] or i % 2 == 1)
                    for i, part in enumerate(p["text"].split("**")) if part)
+    if p.get("inline"):
+        runs += run_xml(" " + p["inline"]["text"].replace("**", ""), p["inline"], scale, font, False)
     return (f'<a:p><a:pPr marL="{emu(p["indent"] * scale + gap)}" indent="{-emu(gap)}">'
             f'<a:lnSpc><a:spcPct val="100000"/></a:lnSpc>'
             f'<a:spcBef><a:spcPts val="{round(p["before"] * scale * 100)}"/></a:spcBef>'
@@ -261,26 +319,38 @@ def tree(shapes=""):
 
 
 def slide_xml(data, fmt, notes, warnings):
-    cards, font, shapes = fmt["cards"], fmt["font"], Shapes()
+    cards, font, shapes = dict(fmt["cards"]), fmt["font"], Shapes()
     count = len(data["projects"])
+    stacked = count >= cards["stacked"]["from_project_count"]
+    if stacked:
+        cards.update(cards["stacked"])
+    subtitle = data["subtitle"] or fmt["default_subtitle"]
+    cards_top = cards["top"] if subtitle else cards["top_without_subtitle"]
     if count > cards["max_per_slide"]:
         warnings.append(f'{count} projects exceeds the {cards["max_per_slide"]}-card limit; '
                         "combine smaller ones")
 
-    boxes = card_boxes(count, fmt)
-    styled = [style_project(project, cards["accents"][i % len(cards["accents"])], fmt, notes)
-              for i, project in enumerate(data["projects"])]
-    inner_heights = [box[3] - cards["padding_top"] - cards["padding_bottom"] for box in boxes]
-    inner_widths = [box[2] - 2 * cards["padding_x"] for box in boxes]
+    styled = [style_project(project, fmt, notes) for project in data["projects"]]
+    statuses = [project_status(project, fmt) for project in data["projects"]]
+    notes.append("bar colors: " + ", ".join(
+        f'{project["name"]} = {status}' for project, status in zip(data["projects"], statuses)))
+
+    def layout(scale):
+        boxes = (stacked_boxes(styled, scale, cards_top, cards, fmt["slide"]) if stacked
+                 else grid_boxes(count, cards_top, cards, fmt["slide"]))
+        return (boxes, [box[2] - 2 * cards["padding_x"] for box in boxes],
+                [box[3] - cards["padding_top"] - cards["padding_bottom"] for box in boxes])
 
     # One scale for the whole slide, so text sizes match across cards.
     scale, smallest = 1.0, fmt["smallest_text_scale"]
-    while scale > smallest and any(text_height(p, w, scale) > h for p, w, h
+    boxes, inner_widths, inner_heights = layout(scale)
+    while scale > smallest and any(text_height(p, w, scale) > h + 0.01 for p, w, h
                                    in zip(styled, inner_widths, inner_heights)):
         scale = max(smallest, round(scale - 0.025, 3))
+        boxes, inner_widths, inner_heights = layout(scale)
     for project, p, w, h in zip(data["projects"], styled, inner_widths, inner_heights):
         excess = text_height(p, w, scale) - h
-        if excess > 0:
+        if excess > 0.01:
             lines = math.ceil(excess / (fmt["text"]["item"]["size"] * scale * LINE_HEIGHT))
             warnings.append(f'"{project["name"]}" overflows its card by about {lines} line(s); '
                             "shorten it")
@@ -290,9 +360,10 @@ def slide_xml(data, fmt, notes, warnings):
     margin = fmt["slide"]["margin_x"]
     width = fmt["slide"]["width"] - 2 * margin
     y, header = fmt["title"]["top"], ""
-    for name in ("title", "subtitle"):
+    for name, text in (("title", data["title"]), ("subtitle", subtitle)):
+        if not text:
+            continue
         style = fmt[name]
-        text = data[name] or fmt["default_subtitle"]
         bold = name == "title"
         size = min(style["size"], style["size"] * width / text_width(text, style["size"], bold))
         p = {"text": text, "size": size, "color": style["color"], "bold": bold, "indent": 0,
@@ -309,7 +380,7 @@ def slide_xml(data, fmt, notes, warnings):
             project["name"], box,
             shapes.rounded("Card", box, cards["fill"], cards["corner_radius"], cards["border"])
             + shapes.rounded("Accent", (x, top, w, bar),
-                             cards["accents"][i % len(cards["accents"])], bar / 2)
+                             fmt["project_statuses"][statuses[i]]["bar_color"], bar / 2)
             + shapes.text("Content", (x + cards["padding_x"], top + cards["padding_top"],
                                       inner_widths[i], inner_heights[i]), styled[i], scale, font))
     return (f'<p:sld {NS}><p:cSld><p:bg><p:bgPr>{fill(fmt["slide"]["background"])}<a:effectLst/>'

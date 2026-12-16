@@ -1,5 +1,5 @@
 {
-  "default_subtitle": "Status Update Across Active Projects & Core Infrastructure",
+  "default_subtitle": "",
   "output_dir": "~/Documents/sprint-reviews",
 
   "font": "Inter",
@@ -10,6 +10,7 @@
 
   "cards": {
     "top": 66,
+    "top_without_subtitle": 48,
     "gap_x": 22,
     "gap_y": 11,
     "padding_x": 12,
@@ -19,14 +20,14 @@
     "accent_bar_height": 4.5,
     "fill": "#FFFFFF",
     "border": "#CBD5E1",
-    "accents": ["#2563EB", "#0D9488", "#7C3AED", "#EA580C", "#DB2777", "#CA8A04"],
-    "max_per_slide": 6,
-    "columns_by_project_count": { "1": 1, "2": 2, "3": 3, "4": 2, "5": 3, "6": 3 }
+    "max_per_slide": 8,
+    "columns_by_project_count": { "1": 1, "2": 2, "3": 3, "4": 2 },
+    "stacked": { "from_project_count": 5, "columns": 2, "gap_y": 9, "padding_top": 8, "padding_bottom": 4 }
   },
 
   "text": {
     "project_name": { "size": 11,   "color": "#0F172A", "bold": true,  "indent": 0,  "space_before": 0 },
-    "tagline":      { "size": 8,    "color": "accent",  "bold": true,  "indent": 0,  "space_before": 0 },
+    "tagline":      { "size": 8,    "color": "#0D9488", "bold": true,  "indent": 0,  "space_before": 0 },
     "section":      { "size": 8.5,  "color": "#0F172A", "bold": true,  "indent": 0,  "space_before": 5, "uppercase": true },
     "subsection":   { "size": 8,    "color": "#0F172A", "bold": true,  "indent": 6,  "space_before": 1, "uppercase": false },
     "item":         { "size": 7.75, "color": "#475569", "bold": false, "indent": 8,  "space_before": 0 },
@@ -34,6 +35,15 @@
   },
   "bullet": "•",
   "smallest_text_scale": 0.85,
+
+  "project_statuses": {
+    "new":         { "taglines": ["New", "Not Started"],              "bar_color": "#FACC15" },
+    "in_progress": { "taglines": ["In Progress"],                     "bar_color": "#2563EB" },
+    "done":        { "taglines": ["Done", "Complete", "Released"],    "bar_color": "#16A34A" },
+    "blocked":     { "taglines": ["Blocked", "At Risk"],              "bar_color": "#DC2626" },
+    "paused":      { "taglines": ["Paused", "Deprioritized"],         "bar_color": "#94A3B8" },
+    "none":        { "taglines": [],                                  "bar_color": "#94A3B8" }
+  },
 
   "statuses": {
     "complete": {
@@ -47,7 +57,7 @@
       "icon": "●"
     },
     "next": {
-      "headings": ["Next", "Next Up", "Next Sprint", "Upcoming", "Not Started"],
+      "headings": ["Next", "Next Up", "Next Sprint", "Upcoming", "Upcoming in *", "Not Started", "To Be Prioritized"],
       "color": "#64748B",
       "text_color": "#64748B",
       "icon": "○"
@@ -58,6 +68,12 @@
       "text_color": "#64748B",
       "icon": "",
       "item_bullet": "○"
+    },
+    "deprioritized": {
+      "headings": ["Deprioritized", "Paused", "Dropped"],
+      "color": "#C2410C",
+      "text_color": "#64748B",
+      "icon": "–"
     },
     "blocked": {
       "headings": ["Blocked", "At Risk"],
