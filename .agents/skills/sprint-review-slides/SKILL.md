@@ -15,7 +15,18 @@ Turn rough sprint notes into one slide per team. Write the content as Markdown, 
 - Load the previous sprint's record: the highest-numbered `<output_dir>/<team-slug>/sprint-<number>.md` below the current sprint, with `output_dir` from [format.json](format.json) and the team name in lowercase with hyphens. Use it for project names and order, and to see what was in progress, next, or blocked. Leave items the user did not mention off the slide and raise them in the review. For items they did mention, descriptive detail such as a blocking reason may come from the record; list it as carried over so they can confirm it.
 - If sprint numbers are missing between that record and the current sprint, treat the new review as covering the whole period and compare against the older record. Ask whether the sprints were skipped unless the record or the user already says so, then note it in the new record. Never create a record for a skipped sprint.
 - If there is no record, ask for last sprint's slide as text or a screenshot and save it as that sprint's record. Continue without it if the user has none.
-- Ask about gaps in one short batch. If the user wants a draft now, proceed and leave the gaps for the final review.
+- Settle the sprint number, project list, and any other slide-wide question first. Then collect details one project at a time, as described below. If the user wants a draft now, proceed and leave the gaps for the final review.
+
+#### Project by project
+
+The user thinks through one project at a time, so never send questions about several projects in one message.
+
+1. Go in the user's project order, with "Other Work" last. Open each message with the project name and its place in the list, such as "ReForm (3 of 5)".
+2. Show what the last record says about that project, then ask only what is still unknown: what finished, what is in progress, what is next, what is blocked and on what, and any target date. Ask about unresolved items by name. Keep it to a few short questions.
+3. Wait for the answer. Follow up on the same project only if something would change the slide, such as complete versus released. Accept "same", "skip", and "unknown", and keep unknowns for the final review.
+4. Play back that project's card in one or two lines so the user can correct it, and ask about the next project in the same message.
+
+Skip projects the user's notes already cover fully. If an answer mentions another project, keep it and do not ask for it again. If the user answers several projects at once, take them all and continue with whatever is left. After the last project, ask once whether anything is missing, then draft.
 
 ### 2. Draft
 
@@ -62,12 +73,14 @@ Fix your own drafting mistakes and render again. Do not resolve a factual confli
 
 ### 5. Hand off
 
-Show the Markdown content in the reply so the user can correct it there, and link the `.pptx`. Then report the review under two headings, most important first, each finding naming the item, what conflicts or is missing, and the question to answer:
+Show the Markdown content in the reply so the user can correct it there, and link the `.pptx`. Then report the review grouped by project, in slide order. Label each finding and name the item and what conflicts or is missing:
 
-- **Inconsistencies**: facts that disagree.
-- **Gaps**: facts that are missing, including details carried over from the last record.
+- **Inconsistency**: facts that disagree.
+- **Gap**: facts that are missing, including details carried over from the last record.
 
-Report only findings that could change the slide or draw a question in the review. If there are none, say so in one line. When the user answers, update the draft and its sprint notes, then render again.
+End by asking the questions for the first project with findings only, then work through the rest one project at a time as in Gather.
+
+Report only findings that could change the slide or draw a question in the review. If there are none, say so in one line. Update the draft and its sprint notes as answers come in, and render again once the last project is settled or the user wants to see it.
 
 Include these steps in full when the team has no earlier record, and afterward as a one-line reminder to import rather than paste. The obvious shortcut fails: copying the slide out of Keynote, PowerPoint, or a preview and pasting it into Google Slides produces an uneditable image.
 
