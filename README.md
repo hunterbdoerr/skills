@@ -7,10 +7,11 @@ Reusable [Agent Skills](https://agentskills.io/) for coding agents.
 - `build-spec-context`: Investigate an early idea with an engineer and prepare a repository-grounded context packet for specification writing.
 - `write-spec`: Research a repository and create, revise, or review an implementation-ready specification.
 - `implement-spec` (Codex only): Implement an Application Markdown spec through approved, repository-refined task contracts and sequential independent review.
+- `sprint-review-slides`: Turn sprint notes into a consistent one-slide-per-team review that imports into Google Slides. Edit its `format.json` to change the look.
 
 ## Cross-agent layout
 
-The canonical skill source lives in `.agents/skills`. The portable `build-spec-context` and `write-spec` skills also have relative symlinks in tool-specific directories so supported agents use one maintained copy.
+The canonical skill source lives in `.agents/skills`. The portable `build-spec-context`, `write-spec`, and `sprint-review-slides` skills also have relative symlinks in tool-specific directories so supported agents use one maintained copy.
 
 | Agent | Discovery path |
 |---|---|

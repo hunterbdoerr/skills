@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sprint Review Slides"
+  short_description: "Draft one-slide team sprint reviews"
+  default_prompt: "Use $sprint-review-slides to turn my sprint notes into a one-slide team review I can import into Google Slides."

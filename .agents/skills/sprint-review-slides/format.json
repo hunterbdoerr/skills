@@ -1,0 +1,71 @@
+{
+  "default_subtitle": "Status Update Across Active Projects & Core Infrastructure",
+  "output_dir": "~/Documents/sprint-reviews",
+
+  "font": "Inter",
+  "slide": { "width": 720, "height": 405, "margin_x": 30, "margin_bottom": 20, "background": "#F1F5F9" },
+
+  "title":    { "size": 22, "color": "#0F172A", "top": 14 },
+  "subtitle": { "size": 10, "color": "#64748B" },
+
+  "cards": {
+    "top": 66,
+    "gap_x": 22,
+    "gap_y": 11,
+    "padding_x": 12,
+    "padding_top": 10,
+    "padding_bottom": 6,
+    "corner_radius": 8,
+    "accent_bar_height": 4.5,
+    "fill": "#FFFFFF",
+    "border": "#CBD5E1",
+    "accents": ["#2563EB", "#0D9488", "#7C3AED", "#EA580C", "#DB2777", "#CA8A04"],
+    "max_per_slide": 6,
+    "columns_by_project_count": { "1": 1, "2": 2, "3": 3, "4": 2, "5": 3, "6": 3 }
+  },
+
+  "text": {
+    "project_name": { "size": 11,   "color": "#0F172A", "bold": true,  "indent": 0,  "space_before": 0 },
+    "tagline":      { "size": 8,    "color": "accent",  "bold": true,  "indent": 0,  "space_before": 0 },
+    "section":      { "size": 8.5,  "color": "#0F172A", "bold": true,  "indent": 0,  "space_before": 5, "uppercase": true },
+    "subsection":   { "size": 8,    "color": "#0F172A", "bold": true,  "indent": 6,  "space_before": 1, "uppercase": false },
+    "item":         { "size": 7.75, "color": "#475569", "bold": false, "indent": 8,  "space_before": 0 },
+    "nested_item":  { "size": 7.25, "color": "#64748B", "bold": false, "indent": 15, "space_before": 0 }
+  },
+  "bullet": "•",
+  "smallest_text_scale": 0.85,
+
+  "statuses": {
+    "complete": {
+      "headings": ["Complete", "Completed", "Done", "Released", "Shipped"],
+      "color": "#166534",
+      "icon": "✓"
+    },
+    "in_progress": {
+      "headings": ["In Progress", "Ongoing"],
+      "color": "#1E40AF",
+      "icon": "●"
+    },
+    "next": {
+      "headings": ["Next", "Next Up", "Next Sprint", "Upcoming", "Not Started"],
+      "color": "#64748B",
+      "text_color": "#64748B",
+      "icon": "○"
+    },
+    "later": {
+      "headings": ["Later", "Post-*", "Future", "Backlog"],
+      "color": "#64748B",
+      "text_color": "#64748B",
+      "icon": "",
+      "item_bullet": "○"
+    },
+    "blocked": {
+      "headings": ["Blocked", "At Risk"],
+      "color": "#991B1B",
+      "text_color": "#991B1B",
+      "highlight": "#FEF2F2",
+      "icon": "⚠️",
+      "item_bullet": ""
+    }
+  }
+}
